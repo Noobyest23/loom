@@ -1,0 +1,61 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "C/C++: Build Project",
+      "type": "shell",
+      "command": "make",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [
+        "$gcc"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "detail": "Compile project incrementally using Makefile (.build/*.o -> .bin/<project>)"
+    },
+    {
+      "label": "C/C++: Build Active File (g++)",
+      "type": "shell",
+      "command": "mkdir -p '${workspaceFolder}/.build' '${workspaceFolder}/.bin' && /usr/bin/g++ -std=c++20 -g -Wall -Wextra -I'${fileDirname}' -I'${workspaceFolder}/include' -c '${file}' -o '${workspaceFolder}/.build/${fileBasenameNoExtension}.o' && /usr/bin/g++ '${workspaceFolder}/.build/${fileBasenameNoExtension}.o' -o '${workspaceFolder}/.bin/${fileBasenameNoExtension}' -L'${workspaceFolder}/lib' -Wl,-rpath,'$ORIGIN/../lib' -lglfw -lsilk",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [
+        "$gcc"
+      ],
+      "group": {
+        "kind": "build"
+      },
+      "detail": "Compile active C++ file to .build/ and link binary to .bin/<file>"
+    },
+    {
+      "label": "C/C++: Build Project (g++ direct)",
+      "type": "shell",
+      "command": "bash -c 'shopt -s globstar nullglob; set -e; mkdir -p .build .bin; objs=(); for f in src/**/*.cpp *.cpp; do obj=\".build/${f%.cpp}.o\"; mkdir -p \"$(dirname \"$obj\")\"; /usr/bin/g++ -std=c++20 -g -Wall -Wextra -I\"$(dirname \"$f\")\" -Iinclude -c \"$f\" -o \"$obj\"; objs+=(\"$obj\"); done; /usr/bin/g++ \"${objs[@]}\" -o \".bin/${workspaceFolderBasename}\" -Llib -Wl,-rpath,\"\\$ORIGIN/../lib\" -lglfw -lsilk'",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [
+        "$gcc"
+      ],
+      "group": {
+        "kind": "build"
+      },
+      "detail": "Compile all .cpp files directly with g++ without make (.build/**/*.o -> .bin/<project>)"
+    },
+    {
+      "label": "C/C++: Clean (.build & .bin)",
+      "type": "shell",
+      "command": "rm -rf '${workspaceFolder}/.build' '${workspaceFolder}/.bin'",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "detail": "Remove .build and .bin directories"
+    }
+  ]
+}
