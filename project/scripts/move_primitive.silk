@@ -1,0 +1,23 @@
+import math;
+
+self.add_property("speed", 1.5);
+self.add_property("radius", 1.1);
+self.add_property("spin_speed", 60.0);
+self.add_property("elapsed", 0.0);
+
+func on_ready() {
+    self.set("elapsed", 0.0);
+}
+
+func on_update(delta) {
+    var t = self.get("elapsed") + delta * self.get("speed");
+    self.set("elapsed", t);
+
+    var r = self.get("radius");
+    var x = cos(t) * r;
+    var y = sin(t * 2.0) * (r * 0.5);
+    self.set("position", vec3(x, y, 0.0));
+
+    var spin = self.get("spin_speed") * delta;
+    self.rotate(spin, vec3(0.0, 1.0, 0.0));
+}

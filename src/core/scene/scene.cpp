@@ -64,8 +64,11 @@ std::shared_ptr<Property> property_from_json(const json& value) {
 
 void apply_properties(Instance& instance, const json& properties) {
     if (!properties.is_object()) return;
+    if (properties.contains("script")) {
+        instance.set("script", property_from_json(properties["script"]));
+    }
     for (auto property = properties.begin(); property != properties.end(); ++property) {
-        if (property.key() == "filepath") continue;
+        if (property.key() == "filepath" || property.key() == "script") continue;
         instance.set(property.key(), property_from_json(property.value()));
     }
 }
