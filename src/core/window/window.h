@@ -4,7 +4,7 @@
 #include <glm/glm.hpp>
 #include <string>
 
-class GLFWwindow;
+struct GLFWwindow;
 
 class Window {
     public:

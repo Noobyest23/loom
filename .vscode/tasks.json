@@ -20,7 +20,7 @@
     {
       "label": "C/C++: Build Active File (g++)",
       "type": "shell",
-      "command": "mkdir -p '${workspaceFolder}/.build' '${workspaceFolder}/.bin' && /usr/bin/g++ -std=c++20 -g -Wall -Wextra -I'${fileDirname}' -I'${workspaceFolder}/include' -c '${file}' -o '${workspaceFolder}/.build/${fileBasenameNoExtension}.o' && /usr/bin/g++ '${workspaceFolder}/.build/${fileBasenameNoExtension}.o' -o '${workspaceFolder}/.bin/${fileBasenameNoExtension}' -L'${workspaceFolder}/lib' -Wl,-rpath,'$ORIGIN/../lib' -lglfw -lsilk",
+      "command": "mkdir -p '${workspaceFolder}/.build' '${workspaceFolder}/.bin' && /usr/bin/g++ -std=c++20 -g -Wall -Wextra -I'${fileDirname}' -I'${workspaceFolder}/include' -c '${file}' -o '${workspaceFolder}/.build/${fileBasenameNoExtension}.o' && /usr/bin/g++ '${workspaceFolder}/.build/${fileBasenameNoExtension}.o' -o '${workspaceFolder}/.bin/${fileBasenameNoExtension}' -L'${workspaceFolder}/lib' -Wl,-rpath,'.:$ORIGIN/../lib' -lglfw -lsilk",
       "options": {
         "cwd": "${workspaceFolder}"
       },
@@ -35,7 +35,7 @@
     {
       "label": "C/C++: Build Project (g++ direct)",
       "type": "shell",
-      "command": "bash -c 'shopt -s globstar nullglob; set -e; mkdir -p .build .bin; objs=(); for f in src/**/*.cpp *.cpp; do obj=\".build/${f%.cpp}.o\"; mkdir -p \"$(dirname \"$obj\")\"; /usr/bin/g++ -std=c++20 -g -Wall -Wextra -I\"$(dirname \"$f\")\" -Iinclude -c \"$f\" -o \"$obj\"; objs+=(\"$obj\"); done; /usr/bin/g++ \"${objs[@]}\" -o \".bin/${workspaceFolderBasename}\" -Llib -Wl,-rpath,\"\\$ORIGIN/../lib\" -lglfw -lsilk'",
+      "command": "bash -c 'shopt -s globstar nullglob; set -e; mkdir -p .build .bin; objs=(); for f in src/**/*.cpp *.cpp; do obj=\".build/${f%.cpp}.o\"; mkdir -p \"$(dirname \"$obj\")\"; /usr/bin/g++ -std=c++20 -g -Wall -Wextra -I\"$(dirname \"$f\")\" -Iinclude -c \"$f\" -o \"$obj\"; objs+=(\"$obj\"); done; /usr/bin/g++ \"${objs[@]}\" -o \".bin/${workspaceFolderBasename}\" -Llib -Wl,-rpath,\".:\\$ORIGIN/../lib\" -lglfw -lsilk'",
       "options": {
         "cwd": "${workspaceFolder}"
       },
