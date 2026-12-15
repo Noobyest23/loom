@@ -1,0 +1,53 @@
+{
+    "assets": {
+        "test_image": {
+            "class": "Image",
+            "properties": {
+                "filepath": "images/test-img.png",
+                "flip_vertically": true
+            }
+        },
+        "test_shader": {
+            "class": "Shader",
+            "properties": {
+                "vertex_file": "shaders/basic-vert.glsl",
+                "fragment_file": "shaders/basic-frag.glsl"
+            }
+        },
+        "test_material": {
+            "class": "Material",
+            "shader": "test_shader",
+            "textures": {
+                "albedo": "test_image"
+            }
+        }
+    },
+    "root": {
+        "class": "Object",
+        "properties": {
+            "name": "TestScene",
+            "filepath": "scenes/scene.json"
+        },
+        "children": [
+            {
+                "class": "Camera3D",
+                "properties": {
+                    "fov": 45.0,
+                    "near": 0.01,
+                    "far": 1000.0
+                },
+                "position": [0.0, 0.0, -3.0]
+            },
+            {
+                "class": "Primitive3D",
+                "properties": {
+                    "name": "TestCube",
+                    "type": "Cube"
+                },
+                "position": [0.0, 0.0, 0.0],
+                "rotation": [15.0, 15.0, 15.0],
+                "material": "test_material"
+            }
+        ]
+    }
+}

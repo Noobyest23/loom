@@ -60,6 +60,6 @@ void Window::create_window() {
     }
 }
 
-bool Window::should_window_close() {
+bool Window::should_close() {
     return glfwWindowShouldClose(window);
 }

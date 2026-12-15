@@ -7,9 +7,10 @@
 #include <string>
 #include <unordered_map>
 #include <variant>
+#include "asset.h"
 
 using Uniform = std::variant<
-    GLint, GLuint, GLfloat,
+    int, unsigned int, float,
     glm::ivec2, glm::ivec3, glm::ivec4,
     glm::uvec2, glm::uvec3, glm::uvec4,
     glm::vec2,  glm::vec3,  glm::vec4,
@@ -21,25 +22,24 @@ using Uniform = std::variant<
 
 using UniformMap = std::unordered_map<std::string, Uniform>;
 
-class Material {
+class Material : public Asset {
 public:
-    explicit Material(Shader shader) : shader(shader) {
-        reflect_uniforms();
-    }
+    explicit Material(Shader shader);
 
     void set(const std::string& name, const Uniform& value);
-    void setTexture(const std::string& name, GLuint texture, GLenum target = GL_TEXTURE_2D);
+    void setTexture(const std::string& name, unsigned int texture, unsigned int target = 0);
     void bind();
 
     Uniform get(const std::string& name) const;
 
 private:
+    friend class Renderer;
+
     struct TextureBinding {
-        GLuint texture;
-        GLenum target;
+        unsigned int texture;
+        unsigned int target;
     };
 
-    void reflect_uniforms();
     UniformMap uniforms;
     std::unordered_map<std::string, TextureBinding> textures;
     Shader shader;

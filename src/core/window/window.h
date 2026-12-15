@@ -17,7 +17,7 @@ class Window {
     void paint();
 
     GLFWwindow* get_handle() { return window; };
-    bool should_window_close();
+    bool should_close();
     const glm::ivec2 get_size() const { return size; };
 
     private:
