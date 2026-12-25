@@ -1,0 +1,19 @@
+<!-- Auto-generated -->
+<section>
+<h1>Renderer</h1>
+<div class="doc-section">
+  <p><code>Renderer</code> manages OpenGL initialization (via GLAD), viewport resizing, framebuffer clearing, shader compilation, texture uploads, mesh VAO/VBO/EBO rendering, and material uniform reflection.</p>
+</div>
+<div id="Renderer-Methods" class="doc-section">
+  <h2><code>Renderer Methods</code></h2>
+  <ul>
+    <li><code>clear(glm::vec3 clear_color)</code>: Clears color and depth buffers with the given RGB clear color.</li>
+    <li><code>resize(glm::ivec2 size)</code>: Updates the OpenGL viewport dimensions.</li>
+    <li><code>upload_shader</code>, <code>bind_shader</code>, <code>free_shader</code>: Compiles, binds, and deletes shader programs.</li>
+    <li><code>upload_image</code>, <code>bind_image</code>, <code>unbind_image</code>, <code>free_image</code>: Loads and manages 2D OpenGL textures.</li>
+    <li><code>upload_mesh</code>, <code>draw_mesh</code>, <code>free_mesh</code>: Uploads and draws indexed <code>Mesh</code> geometry with a <code>Camera3D</code>.</li>
+    <li><code>reflect_material</code>, <code>set_material_uniform</code>, <code>bind_material</code>: Reflects and binds shader uniforms and textures on a <code>Material</code>.</li>
+</ul>
+</div>
+
+</section>

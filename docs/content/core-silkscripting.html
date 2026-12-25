@@ -1,0 +1,48 @@
+<!-- Auto-generated -->
+<section>
+<h1>Silk Scripting</h1>
+<div class="doc-section">
+  <p><code>SilkRuntime</code> embeds the Silk virtual machine and binds Loom <code>Instance</code>, <code>Object</code>, math vectors, <code>Window</code>, and <a href="#core-inputevent" data-page="core-inputevent"><code>InputEvent</code></a> APIs into isolated per-instance script environments.</p>
+<p>see also <a href="https://noobyest23.github.io/silk/">Silk Documentation</a></p>
+</div>
+<div class="table-of-contents">
+  <h2>Table of Contents</h2>
+  <ul>
+    <li><a href="#core-silkscripting#Overridable-Lifecycle-Hooks"><code>Overridable Lifecycle Hooks</code></a></li>
+    <li><a href="#core-silkscripting#Property-Interception-Hooks"><code>Property Interception Hooks</code></a></li>
+    <li><a href="#core-silkscripting#Built-in-Globals--Vectors"><code>Built-in Globals & Vectors</code></a></li>
+  </ul>
+</div>
+<hr>
+<div id="Overridable-Lifecycle-Hooks" class="doc-section">
+  <h2><code>Overridable Lifecycle Hooks</code></h2>
+  <p>Any script attached to an <a href="#instance-object" data-page="instance-object"><code>Object</code></a> can define the following top-level functions, which Loom invokes automatically:</p>
+<ul>
+    <li><code>func on_ready()</code>: Called once when the scene becomes ready.</li>
+    <li><code>func on_input_event(event)</code>: Called whenever an <a href="#core-inputevent" data-page="core-inputevent"><code>InputEvent</code></a> reaches the object.</li>
+    <li><code>func on_update(delta)</code>: Called every frame with elapsed frame time <code>delta</code> (seconds).</li>
+    <li><code>func on_draw()</code>: Called during the draw pass.</li>
+    <li><code>func on_free()</code>: Called before the object is freed from its parent.</li>
+</ul>
+</div>
+<div id="Property-Interception-Hooks" class="doc-section">
+  <h2><code>Property Interception Hooks</code></h2>
+  <p>Any <a href="#instance" data-page="instance"><code>Instance</code></a> script may also define property hooks:</p>
+<ul>
+    <li><code>func on_set_property(property_id, value)</code>: Intercepts <code>Instance::set</code>; returning a <code>Bool</code> skips default storage.</li>
+    <li><code>func on_get_property(property_id)</code>: Intercepts <code>Instance::get</code> / <code>get_mut</code>.</li>
+    <li><code>func on_property_collection()</code>: Returns a <code>Map</code> of extra properties merged during <code>get_properties()</code> and <code>save()</code>.</li>
+</ul>
+</div>
+<div id="Built-in-Globals--Vectors" class="doc-section">
+  <h2><code>Built-in Globals & Vectors</code></h2>
+  <ul>
+    <li><code>self</code>: Reference to the owning <code>Instance</code> / <code>Object</code> userdata.</li>
+    <li><code>Window</code>: Global handle to the active <a href="#core-window" data-page="core-window"><code>Window</code></a>.</li>
+    <li><code>create_instance(class_name)</code>: Instantiates a Loom class (<code>Object</code>, <code>Object2D</code>, <code>Object3D</code>, <code>Primitive3D</code>, <code>Camera2D</code>, <code>Camera3D</code>, <code>Asset</code>, or registered classes).</li>
+    <li><code>vec2(...)</code>, <code>vec3(...)</code>, <code>vec4(...)</code>: Vector userdata types with component getters/setters (<code>.x()</code>, <code>.y()</code>, <code>.z()</code>, <code>.w()</code>) and <code>.to_list()</code>.</li>
+    <li><code>Key</code>, <code>MouseButton</code>, <code>InputMod</code>, <code>InputAction</code>, <code>InputEventType</code>: Input constant maps.</li>
+</ul>
+</div>
+
+</section>

@@ -1,68 +1,57 @@
 #include "camera_3d.h"
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtc/type_ptr.hpp>
 
-namespace {
-void register_camera_property(
-    std::unordered_map<std::string, std::shared_ptr<Property>>& properties,
-    const std::string& name,
-    std::shared_ptr<Property>& property,
-    Property value) {
-    property = std::make_shared<Property>(std::move(value));
-    properties.emplace(name, property);
-}
-}
+#include <glm/gtc/matrix_transform.hpp>
+#include <stdexcept>
 
 Camera3D::Camera3D()
-    : Camera3D(45.0f, 0.01f, 1000.0f) {}
+    : Camera3D(45.0f, 0.01f, 1000.0f, 1.0f) {}
 
-Camera3D::Camera3D(float fov, float near, float far)
-    : fov(fov), near(near), far(far) {
-    register_camera_property(properties, "fov", fov_property, fov);
-    register_camera_property(properties, "near", near_property, near);
-    register_camera_property(properties, "far", far_property, far);
+Camera3D::Camera3D(float new_fov, float new_near, float new_far, float new_aspect) {
+    if (new_fov <= 0.0f || new_fov >= 180.0f) {
+        throw std::invalid_argument("Camera3D FOV must be between 0 and 180 degrees");
+    }
+    if (new_near <= 0.0f || new_far <= new_near) {
+        throw std::invalid_argument("Camera3D clipping planes must satisfy 0 < near < far");
+    }
+    if (new_aspect <= 0.0f) {
+        throw std::invalid_argument("Camera3D aspect ratio must be positive");
+    }
+    fov = new_fov;
+    near_plane = new_near;
+    far_plane = new_far;
+    aspect_ratio = new_aspect;
     calculate_projection();
 }
 
-void Camera3D::translate(glm::vec3 offset) {
-    Object3D::translate(offset);
-    view = glm::translate(view, offset);
+void Camera3D::set_fov(float new_fov) {
+    if (new_fov <= 0.0f || new_fov >= 180.0f) {
+        throw std::invalid_argument("Camera3D FOV must be between 0 and 180 degrees");
+    }
+    fov = new_fov;
+    calculate_projection();
 }
 
-void Camera3D::rotate(float degrees, glm::vec3 axis) {
-    Object3D::rotate(degrees, axis);
-    view = glm::rotate(view, glm::radians(degrees), axis);
+void Camera3D::set_clipping_planes(float new_near, float new_far) {
+    if (new_near <= 0.0f || new_far <= new_near) {
+        throw std::invalid_argument("Camera3D clipping planes must satisfy 0 < near < far");
+    }
+    near_plane = new_near;
+    far_plane = new_far;
+    calculate_projection();
 }
 
-void Camera3D::on_set_property(std::string property_id, std::shared_ptr<Property> property) {
-    Object3D::on_set_property(property_id, std::move(property));
-    const auto stored = get_stored_property(property_id);
-    if (!stored) {
-        return;
+void Camera3D::set_aspect_ratio(float new_aspect) {
+    if (new_aspect <= 0.0f) {
+        throw std::invalid_argument("Camera3D aspect ratio must be positive");
     }
-    if (property_id == "fov") {
-        fov_property = stored;
-        fov = std::get<float>(*stored);
-        calculate_projection();
-    } else if (property_id == "near") {
-        near_property = stored;
-        near = std::get<float>(*stored);
-        calculate_projection();
-    } else if (property_id == "far") {
-        far_property = stored;
-        far = std::get<float>(*stored);
-        calculate_projection();
-    } else if (property_id == "position" || property_id == "rotation") {
-        glm::mat4 next_view(1.0f);
-        next_view = glm::translate(next_view, get_position());
-        const glm::vec3 rot = get_rotation();
-        next_view = glm::rotate(next_view, glm::radians(rot.x), glm::vec3(1.0f, 0.0f, 0.0f));
-        next_view = glm::rotate(next_view, glm::radians(rot.y), glm::vec3(0.0f, 1.0f, 0.0f));
-        next_view = glm::rotate(next_view, glm::radians(rot.z), glm::vec3(0.0f, 0.0f, 1.0f));
-        view = next_view;
-    }
+    aspect_ratio = new_aspect;
+    calculate_projection();
+}
+
+glm::mat4 Camera3D::get_view() const {
+    return glm::inverse(get_global_transform());
 }
 
 void Camera3D::calculate_projection() {
-    projection = glm::perspective(glm::radians(fov), 800.0f / 800.0f, near, far);
+    projection = glm::perspective(glm::radians(fov), aspect_ratio, near_plane, far_plane);
 }

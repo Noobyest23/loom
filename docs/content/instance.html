@@ -1,0 +1,41 @@
+<!-- Auto-generated -->
+<section>
+<h1>Instance</h1>
+<div class="inheritance-box">
+  <div><strong>Inherited by:</strong> <a href="#instance-asset" data-page="instance-asset">Asset</a>, <a href="#instance-object" data-page="instance-object">Object</a></div>
+</div>
+<div class="doc-section">
+  <p><code>Instance</code> is the root base class for all scene objects and assets in Loom. It provides dynamic typed property storage (<code>Property</code>), JSON serialization (<code>save()</code> / <code>load()</code>), class registration, and Silk script attachment.</p>
+</div>
+<div class="table-of-contents">
+  <h2>Table of Contents</h2>
+  <ul>
+    <li><a href="#instance#Properties"><code>Properties</code></a></li>
+    <li><a href="#instance#Scripting--Silk-Methods"><code>Scripting & Silk Methods</code></a></li>
+  </ul>
+</div>
+<hr>
+<div id="Properties" class="doc-section">
+  <h2><code>Properties</code></h2>
+  <p>Supported <code>Property</code> variant types: <code>int</code>, <code>float</code>, <code>bool</code>, <code>std::string</code>, <code>glm::vec2</code>, <code>glm::vec3</code>, <code>glm::vec4</code>.</p>
+<p><b>Built-in Properties:</b></p>
+<ul>
+    <li><code>name</code> (<code>std::string</code>)</li>
+    <li><code>filepath</code> (<code>std::string</code>)</li>
+    <li><code>script</code> (<code>std::string</code>): Assigning a path attaches and evaluates that Silk script; assigning an empty string detaches it.</li>
+</ul>
+<p><b>C++ Property Methods:</b><br><code>set()</code>, <code>add_property()</code>, <code>has_property()</code>, <code>remove_property()</code>, <code>get()</code>, <code>get_mut()</code>, <code>get_properties()</code>, <code>get_properties_mut()</code>, and typed accessors (<code>get_int</code>, <code>get_float</code>, <code>get_bool</code>, <code>get_string</code>, <code>get_vec2</code>, <code>get_vec3</code>, <code>get_vec4</code>).</p>
+</div>
+<div id="Scripting--Silk-Methods" class="doc-section">
+  <h2><code>Scripting & Silk Methods</code></h2>
+  <p>C++ scripting API: <code>attach_script(path)</code>, <code>attach_script_source(source, name)</code>, <code>detach_script()</code>, <code>has_script()</code>, <code>get_script_path()</code>, <code>call_script_function(fn_name, args)</code>.</p>
+<p>Silk userdata methods available on any <code>Instance</code> (such as <code>self</code>):</p>
+<ul>
+    <li><code>get(id)</code>, <code>set(id, value)</code></li>
+    <li><code>add_property(id, default_value)</code>, <code>has_property(id)</code>, <code>remove_property(id)</code>, <code>get_properties()</code></li>
+    <li><code>get_class_name()</code>, <code>save()</code>, <code>load()</code></li>
+    <li><code>has_script()</code>, <code>call(fn_name, ...args)</code></li>
+</ul>
+</div>
+
+</section>

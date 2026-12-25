@@ -1,62 +1,44 @@
 #include "camera_2d.h"
-#include <glm/gtc/matrix_transform.hpp>
 
-namespace {
-void register_camera_property(
-    std::unordered_map<std::string, std::shared_ptr<Property>>& properties,
-    const std::string& name,
-    std::shared_ptr<Property>& property,
-    Property value) {
-    property = std::make_shared<Property>(std::move(value));
-    properties.emplace(name, property);
-}
-}
+#include <glm/gtc/matrix_transform.hpp>
+#include <stdexcept>
 
 Camera2D::Camera2D()
     : Camera2D(0.0f, 800.0f, 0.0f, 800.0f) {}
 
-Camera2D::Camera2D(float left, float right, float bottom, float top)
-    : left(left), right(right), bottom(bottom), top(top) {
-    register_camera_property(properties, "left", left_property, left);
-    register_camera_property(properties, "right", right_property, right);
-    register_camera_property(properties, "bottom", bottom_property, bottom);
-    register_camera_property(properties, "top", top_property, top);
+Camera2D::Camera2D(float left, float right, float bottom, float top) {
+    set_bounds(left, right, bottom, top);
+}
+
+void Camera2D::set_bounds(float new_left, float new_right, float new_bottom, float new_top) {
+    if (new_left == new_right || new_bottom == new_top) {
+        throw std::invalid_argument("Camera2D orthographic bounds must have non-zero width and height");
+    }
+    left = new_left;
+    right = new_right;
+    bottom = new_bottom;
+    top = new_top;
     calculate_projection();
 }
 
-void Camera2D::translate(glm::vec2 offset) {
-    Object2D::translate(offset);
-    view = glm::translate(view, glm::vec3(offset, 0.0f));
+void Camera2D::set_left(float new_left) {
+    set_bounds(new_left, right, bottom, top);
 }
 
-void Camera2D::on_set_property(std::string property_id, std::shared_ptr<Property> property) {
-    Object2D::on_set_property(property_id, std::move(property));
-    const auto stored = get_stored_property(property_id);
-    if (!stored) {
-        return;
-    }
-    if (property_id == "left") {
-        left_property = stored;
-        left = std::get<float>(*stored);
-        calculate_projection();
-    } else if (property_id == "right") {
-        right_property = stored;
-        right = std::get<float>(*stored);
-        calculate_projection();
-    } else if (property_id == "bottom") {
-        bottom_property = stored;
-        bottom = std::get<float>(*stored);
-        calculate_projection();
-    } else if (property_id == "top") {
-        top_property = stored;
-        top = std::get<float>(*stored);
-        calculate_projection();
-    } else if (property_id == "position" || property_id == "rotation") {
-        glm::mat4 next_view(1.0f);
-        next_view = glm::translate(next_view, glm::vec3(get_position(), 0.0f));
-        next_view = glm::rotate(next_view, glm::radians(get_rotation()), glm::vec3(0.0f, 0.0f, 1.0f));
-        view = next_view;
-    }
+void Camera2D::set_right(float new_right) {
+    set_bounds(left, new_right, bottom, top);
+}
+
+void Camera2D::set_bottom(float new_bottom) {
+    set_bounds(left, right, new_bottom, top);
+}
+
+void Camera2D::set_top(float new_top) {
+    set_bounds(left, right, bottom, new_top);
+}
+
+glm::mat4 Camera2D::get_view() const {
+    return glm::inverse(get_global_transform());
 }
 
 void Camera2D::calculate_projection() {

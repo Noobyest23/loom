@@ -1,21 +1,29 @@
 #include "object.h"
 
+#include "../../core/input/input_event.h"
+
 #include <algorithm>
 #include <stdexcept>
 #include <utility>
 
 namespace {
-std::string object_name(Object& object) {
-    auto property = object.get_mut("name");
-    if (!property) {
-        throw std::runtime_error("Object has no name property");
+std::vector<std::string> split_path(const std::string& path) {
+    std::vector<std::string> parts;
+    std::size_t start = 0;
+
+    while (start <= path.size()) {
+        const std::size_t slash = path.find('/', start);
+        const std::size_t end = slash == std::string::npos ? path.size() : slash;
+        if (end > start) {
+            parts.push_back(path.substr(start, end - start));
+        }
+        if (slash == std::string::npos) {
+            break;
+        }
+        start = slash + 1;
     }
 
-    const auto* name = std::get_if<std::string>(property.get());
-    if (!name) {
-        throw std::runtime_error("Object name property is not a string");
-    }
-    return *name;
+    return parts;
 }
 }
 
@@ -27,29 +35,22 @@ void Object::ready() {
         }
     }
     on_ready();
-    invoke_script_ready();
+    if (has_script()) {
+        call_script("on_ready");
+    }
 }
 
-void Object::update(float delta) {
+void Object::update(float dt) {
     const auto children_snapshot = children;
     for (const auto& child : children_snapshot) {
         if (child) {
-            child->update(delta);
+            child->update(dt);
         }
     }
-    on_update(delta);
-    invoke_script_update(delta);
-}
-
-void Object::draw() {
-    const auto children_snapshot = children;
-    for (const auto& child : children_snapshot) {
-        if (child) {
-            child->draw();
-        }
+    on_update(dt);
+    if (has_script()) {
+        call_script("on_update", {dt});
     }
-    on_draw();
-    invoke_script_draw();
 }
 
 void Object::free() {
@@ -59,9 +60,12 @@ void Object::free() {
             child->free();
         }
     }
+    children.clear();
 
-    on_free();
-    invoke_script_free();
+    on_freed();
+    if (has_script()) {
+        call_script("on_freed");
+    }
 
     if (auto owner = parent.lock()) {
         const auto child_it = std::find_if(
@@ -74,14 +78,24 @@ void Object::free() {
     }
 }
 
-void Object::add_child(std::shared_ptr<Object> child) {
-    if (!child) {
+void Object::input(InputEvent event) {
+    const auto children_snapshot = children;
+    for (const auto& child : children_snapshot) {
+        if (child) {
+            child->input(event);
+        }
+    }
+    on_input(event);
+}
+
+void Object::add_child(std::shared_ptr<Object> obj) {
+    if (!obj) {
         throw std::invalid_argument("Cannot add a null child object");
     }
-    if (child.get() == this) {
+    if (obj.get() == this) {
         throw std::invalid_argument("An object cannot be its own child");
     }
-    if (std::find(children.begin(), children.end(), child) != children.end()) {
+    if (std::find(children.begin(), children.end(), obj) != children.end()) {
         return;
     }
 
@@ -91,40 +105,93 @@ void Object::add_child(std::shared_ptr<Object> child) {
     }
 
     for (auto ancestor = self; ancestor; ancestor = ancestor->parent.lock()) {
-        if (ancestor == child) {
+        if (ancestor == obj) {
             throw std::invalid_argument("Adding this child would create an object cycle");
         }
     }
 
-    if (auto current_parent = child->parent.lock()) {
+    if (auto current_parent = obj->parent.lock()) {
         if (current_parent != self) {
             throw std::invalid_argument("Child object already belongs to another parent");
         }
     }
 
-    child->parent = self;
-    children.push_back(std::move(child));
+    obj->parent = self;
+    children.push_back(std::move(obj));
 }
 
-std::shared_ptr<Object> Object::get_child(std::string name) {
-    const auto child_it = std::find_if(
-        children.begin(), children.end(),
-        [&name](const std::shared_ptr<Object>& child) {
-            return child && object_name(*child) == name;
-        });
-    return child_it == children.end() ? nullptr : *child_it;
+std::shared_ptr<Object> Object::get_child(std::string path) const {
+    const auto parts = split_path(path);
+    if (parts.empty()) {
+        return nullptr;
+    }
+
+    const Object* current = this;
+    std::shared_ptr<Object> found;
+
+    for (const auto& part : parts) {
+        const auto child_it = std::find_if(
+            current->children.begin(), current->children.end(),
+            [&part](const std::shared_ptr<Object>& child) {
+                return child && child->name == part;
+            });
+        if (child_it == current->children.end()) {
+            return nullptr;
+        }
+        found = *child_it;
+        current = found.get();
+    }
+
+    return found;
 }
 
-void Object::remove_child(std::string name) {
+std::vector<std::shared_ptr<Object>> Object::get_children() const {
+    return children;
+}
+
+void Object::remove_child(std::string path) {
+    const auto parts = split_path(path);
+    if (parts.empty()) {
+        return;
+    }
+
+    Object* current = this;
+    for (std::size_t i = 0; i + 1 < parts.size(); ++i) {
+        const auto& part = parts[i];
+        const auto child_it = std::find_if(
+            current->children.begin(), current->children.end(),
+            [&part](const std::shared_ptr<Object>& child) {
+                return child && child->name == part;
+            });
+        if (child_it == current->children.end()) {
+            return;
+        }
+        current = child_it->get();
+    }
+
+    const auto& target_name = parts.back();
     const auto child_it = std::find_if(
-        children.begin(), children.end(),
-        [&name](const std::shared_ptr<Object>& child) {
-            return child && object_name(*child) == name;
+        current->children.begin(), current->children.end(),
+        [&target_name](const std::shared_ptr<Object>& child) {
+            return child && child->name == target_name;
         });
-    if (child_it == children.end()) {
+    if (child_it == current->children.end()) {
         return;
     }
 
     (*child_it)->parent.reset();
-    children.erase(child_it);
+    current->children.erase(child_it);
 }
+
+std::weak_ptr<Object> Object::get_parent() const {
+    return parent;
+}
+
+void Object::rename(std::string new_name) {
+    name = std::move(new_name);
+}
+
+void Object::on_ready() {}
+void Object::on_update(float) {}
+void Object::on_freed() {}
+void Object::on_input(InputEvent) {}

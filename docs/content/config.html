@@ -1,0 +1,40 @@
+<!-- Auto-generated -->
+<section>
+<h1>.loom/config.ini</h1>
+<div class="doc-section">
+  <p>Loom reads its startup configuration from <code>.loom/config.ini</code> in the active working directory via <code>IniParser</code>.</p>
+<p><b>File Location:</b><br>    <code>.loom/config.ini</code> (for example, <code>project/.loom/config.ini</code> when running inside <code>project/</code>).</p>
+<p><b>INI Syntax:</b></p>
+<ul>
+        <li>Blank lines and lines beginning with <code>;</code> or <code>#</code> are ignored as comments.</li>
+        <li>Optional <code>[section]</code> headers group keys into named sections; global keys appear before any section header.</li>
+        <li>Entries use <code>key = value</code> format with surrounding whitespace trimmed.</li>
+    </ul>
+<p><b>Configuration Keys:</b></p>
+<table>
+        <thead>
+            <tr><th>Key</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><code>width</code></td><td><code>int</code></td><td>Initial window width in pixels (required by <code>Engine::Engine()</code>).</td></tr>
+            <tr><td><code>height</code></td><td><code>int</code></td><td>Initial window height in pixels (required by <code>Engine::Engine()</code>).</td></tr>
+            <tr><td><code>title</code></td><td><code>string</code></td><td>Initial window title bar text (required by <code>Engine::Engine()</code>).</td></tr>
+            <tr><td><code>scene_file</code></td><td><code>string</code></td><td>Path to the startup scene JSON file loaded into <code>Scene</code> (required by <code>Engine::Engine()</code>).</td></tr>
+            <tr><td><code>render_backend</code></td><td><code>int</code></td><td>Renderer backend selector in config files (<code>0 = OpenGL</code>, <code>1 = Vulkan</code>).</td></tr>
+        </tbody>
+    </table>
+<p><b>Example <code>.loom/config.ini</code>:</b></p>
+<pre><code class="language-ini">; Window Settings
+width = 800
+height = 800
+title = Loom
+
+; Scene Settings
+scene_file = scenes/scene.json
+
+; Render Settings
+; 0 = OpenGL, 1 = Vulkan
+render_backend = 0</code></pre>
+</div>
+
+</section>

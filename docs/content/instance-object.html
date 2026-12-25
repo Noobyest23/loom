@@ -1,0 +1,48 @@
+<!-- Auto-generated -->
+<section>
+<h1>Object</h1>
+<div class="inheritance-box">
+  <div><strong>Inherits:</strong> <a href="#instance" data-page="instance">Instance</a></div>
+  <div><strong>Inherited by:</strong> <a href="#instance-object-object2d" data-page="instance-object-object2d">Object2D</a>, <a href="#instance-object-object3d" data-page="instance-object-object3d">Object3D</a></div>
+</div>
+<div class="doc-section">
+  <p><code>Object</code> extends <a href="#instance" data-page="instance"><code>Instance</code></a> with a parent/child scene tree and engine lifecycle propagation.</p>
+</div>
+<div class="table-of-contents">
+  <h2>Table of Contents</h2>
+  <ul>
+    <li><a href="#instance-object#Lifecycle--Virtual-Hooks"><code>Lifecycle & Virtual Hooks</code></a></li>
+    <li><a href="#instance-object#Hierarchy--Silk-Methods"><code>Hierarchy & Silk Methods</code></a></li>
+  </ul>
+</div>
+<hr>
+<div id="Lifecycle--Virtual-Hooks" class="doc-section">
+  <h2><code>Lifecycle & Virtual Hooks</code></h2>
+  <p>Each public lifecycle method snapshots <code>children</code>, propagates to each child, calls its protected C++ virtual hook, and invokes the corresponding Silk script hook if defined:</p>
+<table>
+    <thead>
+        <tr><th>Public Method</th><th>C++ Virtual Hook</th><th>Silk Hook</th></tr>
+    </thead>
+    <tbody>
+        <tr><td><code>ready()</code></td><td><code>on_ready()</code></td><td><code>func on_ready()</code></td></tr>
+        <tr><td><code>input_event(const InputEvent&amp;)</code></td><td><code>on_input_event(const InputEvent&amp;)</code></td><td><code>func on_input_event(event)</code></td></tr>
+        <tr><td><code>update(float delta)</code></td><td><code>on_update(float delta)</code></td><td><code>func on_update(delta)</code></td></tr>
+        <tr><td><code>draw()</code></td><td><code>on_draw()</code></td><td><code>func on_draw()</code></td></tr>
+        <tr><td><code>free()</code></td><td><code>on_free()</code></td><td><code>func on_free()</code></td></tr>
+    </tbody>
+</table>
+</div>
+<div id="Hierarchy--Silk-Methods" class="doc-section">
+  <h2><code>Hierarchy & Silk Methods</code></h2>
+  <p>C++ and Silk hierarchy methods:</p>
+<ul>
+    <li><code>add_child(child)</code>: Adds a child <code>Object</code> (detects cycles and existing parents).</li>
+    <li><code>get_child(name)</code>: Finds a direct child by its <code>name</code> property.</li>
+    <li><code>get_children()</code>: Returns a list/vector of direct children.</li>
+    <li><code>remove_child(name)</code>: Detaches a direct child by <code>name</code>.</li>
+    <li><code>get_parent()</code>: Returns the parent <code>Object</code> or <code>null</code>.</li>
+    <li><code>free()</code>: Runs <code>on_free()</code> recursively and detaches from parent.</li>
+</ul>
+</div>
+
+</section>

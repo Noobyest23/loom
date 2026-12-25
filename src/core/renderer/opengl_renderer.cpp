@@ -1,4 +1,6 @@
-#include "renderer.h"
+#include "opengl_renderer.h"
+#include "../../instance/asset/mesh.h"
+#include "../../instance/object/object_3d/camera_3d.h"
 #include <glm/gtc/type_ptr.hpp>
 #include <cstddef>
 #include <stdexcept>
@@ -13,7 +15,7 @@
 #include <iostream>
 #include <cstring>
 
-Renderer::Renderer(const Window& window) {
+OpenGLRenderer::OpenGLRenderer(const Window& window) {
     if (!gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress))) {
         std::cerr << "Failed to initialize GLAD" << std::endl;
         return;
@@ -22,16 +24,16 @@ Renderer::Renderer(const Window& window) {
     resize(window.get_size());
 }
 
-void Renderer::clear(glm::vec3 clear_color) {
+void OpenGLRenderer::clear(glm::vec3 clear_color) {
     glClearColor(clear_color.r, clear_color.g, clear_color.b, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
 
-void Renderer::resize(glm::ivec2 size) {
+void OpenGLRenderer::resize(glm::ivec2 size) {
     glViewport(0, 0, size.x, size.y);
 }
 
-unsigned int Renderer::upload_shader(const char* vertexSource, const char* fragmentSource) {
+unsigned int OpenGLRenderer::upload_shader(const char* vertexSource, const char* fragmentSource) {
     GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
     glShaderSource(vertexShader, 1, &vertexSource, NULL);
     glCompileShader(vertexShader);
@@ -55,15 +57,15 @@ unsigned int Renderer::upload_shader(const char* vertexSource, const char* fragm
     return id;
 }
 
-void Renderer::bind_shader(unsigned int id) {
+void OpenGLRenderer::bind_shader(unsigned int id) {
     glUseProgram(id);
 }
 
-void Renderer::free_shader(unsigned int id) {
+void OpenGLRenderer::free_shader(unsigned int id) {
     glDeleteProgram(id);
 }
 
-void Renderer::compile_shader_errors(unsigned int shader, const char* type) {
+void OpenGLRenderer::compile_shader_errors(unsigned int shader, const char* type) {
     GLint hasCompiled = GL_FALSE;
     GLint logLength = 0;
     char infoLog[1024] = {};
@@ -87,8 +89,8 @@ void Renderer::compile_shader_errors(unsigned int shader, const char* type) {
     }
 }
 
-unsigned int Renderer::upload_image(const char* path, bool flip_vertically,
-                                     int& width, int& height, int& channels) {
+unsigned int OpenGLRenderer::upload_image(const char* path, bool flip_vertically,
+                                          int& width, int& height, int& channels) {
     stbi_set_flip_vertically_on_load(flip_vertically ? 1 : 0);
     unsigned char* pixels = stbi_load(path, &width, &height, &channels, 0);
     if (!pixels) {
@@ -129,45 +131,45 @@ unsigned int Renderer::upload_image(const char* path, bool flip_vertically,
     return texture;
 }
 
-void Renderer::bind_image(unsigned int texture, unsigned int unit) {
+void OpenGLRenderer::bind_image(unsigned int texture, unsigned int unit) {
     glActiveTexture(GL_TEXTURE0 + unit);
     glBindTexture(GL_TEXTURE_2D, texture);
 }
 
-void Renderer::unbind_image(unsigned int unit) {
+void OpenGLRenderer::unbind_image(unsigned int unit) {
     glActiveTexture(GL_TEXTURE0 + unit);
     glBindTexture(GL_TEXTURE_2D, 0);
 }
 
-void Renderer::free_image(unsigned int texture) {
+void OpenGLRenderer::free_image(unsigned int texture) {
     if (texture != 0) {
         glDeleteTextures(1, &texture);
     }
 }
 
-void Renderer::upload_mesh(Mesh& mesh) {
-    if (mesh.VAO != 0) glDeleteVertexArrays(1, &mesh.VAO);
-    if (mesh.VBO != 0) glDeleteBuffers(1, &mesh.VBO);
-    if (mesh.EBO != 0) glDeleteBuffers(1, &mesh.EBO);
+void OpenGLRenderer::upload_mesh(Mesh& mesh) {
+    if (mesh.vao != 0) glDeleteVertexArrays(1, &mesh.vao);
+    if (mesh.vbo != 0) glDeleteBuffers(1, &mesh.vbo);
+    if (mesh.ebo != 0) glDeleteBuffers(1, &mesh.ebo);
 
-    glGenVertexArrays(1, &mesh.VAO);
-    glGenBuffers(1, &mesh.VBO);
-    glGenBuffers(1, &mesh.EBO);
+    glGenVertexArrays(1, &mesh.vao);
+    glGenBuffers(1, &mesh.vbo);
+    glGenBuffers(1, &mesh.ebo);
 
-    glBindVertexArray(mesh.VAO);
-    glBindBuffer(GL_ARRAY_BUFFER, mesh.VBO);
+    glBindVertexArray(mesh.vao);
+    glBindBuffer(GL_ARRAY_BUFFER, mesh.vbo);
     glBufferData(GL_ARRAY_BUFFER, mesh.vertices.size() * sizeof(Vertex),
                  mesh.vertices.data(), GL_STATIC_DRAW);
 
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, mesh.EBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, mesh.indices.size() * sizeof(unsigned int),
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, mesh.ebo);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, mesh.indices.size() * sizeof(uint32_t),
                  mesh.indices.data(), GL_STATIC_DRAW);
 
     const GLsizei stride = static_cast<GLsizei>(sizeof(Vertex));
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride,
                           reinterpret_cast<void*>(offsetof(Vertex, position)));
     glEnableVertexAttribArray(0);
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, stride,
+    glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, stride,
                           reinterpret_cast<void*>(offsetof(Vertex, color)));
     glEnableVertexAttribArray(1);
     glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, stride,
@@ -179,15 +181,16 @@ void Renderer::upload_mesh(Mesh& mesh) {
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
 }
 
-void Renderer::draw_mesh(Mesh& mesh, const Camera3D& camera) {
-    draw_mesh(mesh, camera, glm::mat4(1.0f));
+void OpenGLRenderer::draw_mesh(Mesh& mesh, const Camera3D& camera, const glm::mat4& transform) {
+    draw_mesh(mesh, camera.get_view(), camera.get_projection(), transform);
 }
 
-void Renderer::draw_mesh(Mesh& mesh, const Camera3D& camera, const glm::mat4& transform) {
-    glBindVertexArray(mesh.VAO);
+void OpenGLRenderer::draw_mesh(Mesh& mesh, const glm::mat4& view, const glm::mat4& projection, const glm::mat4& transform) {
+    if (mesh.vao == 0) return;
+    glBindVertexArray(mesh.vao);
     if (mesh.material) {
-        set_material_uniform(*mesh.material, "view", Uniform(camera.get_view()));
-        set_material_uniform(*mesh.material, "projection", Uniform(camera.get_projection()));
+        set_material_uniform(*mesh.material, "view", Uniform(view));
+        set_material_uniform(*mesh.material, "projection", Uniform(projection));
         set_material_uniform(*mesh.material, "model", Uniform(transform));
         bind_material(*mesh.material);
     }
@@ -196,16 +199,18 @@ void Renderer::draw_mesh(Mesh& mesh, const Camera3D& camera, const glm::mat4& tr
     glBindVertexArray(0);
 }
 
-void Renderer::free_mesh(Mesh& mesh) {
-    if (mesh.VAO != 0) glDeleteVertexArrays(1, &mesh.VAO);
-    if (mesh.VBO != 0) glDeleteBuffers(1, &mesh.VBO);
-    if (mesh.EBO != 0) glDeleteBuffers(1, &mesh.EBO);
-    mesh.VAO = mesh.VBO = mesh.EBO = 0;
+void OpenGLRenderer::free_mesh(Mesh& mesh) {
+    if (mesh.vao != 0) glDeleteVertexArrays(1, &mesh.vao);
+    if (mesh.vbo != 0) glDeleteBuffers(1, &mesh.vbo);
+    if (mesh.ebo != 0) glDeleteBuffers(1, &mesh.ebo);
+    mesh.vao = mesh.vbo = mesh.ebo = 0;
 }
 
-void Renderer::reflect_material(Material& material) {
+void OpenGLRenderer::reflect_material(Material& material) {
+    if (!material.shader || material.shader->id() == 0) return;
+
     GLint count = 0;
-    GLuint program = material.shader.id();
+    GLuint program = material.shader->id();
     glGetProgramiv(program, GL_ACTIVE_UNIFORMS, &count);
 
     material.uniforms.clear();
@@ -243,8 +248,10 @@ void Renderer::reflect_material(Material& material) {
     }
 }
 
-void Renderer::set_material_uniform(Material& material, const std::string& name, const Uniform& value) {
-    const GLuint program = material.shader.id();
+void OpenGLRenderer::set_material_uniform(Material& material, const std::string& name, const Uniform& value) {
+    if (!material.shader || material.shader->id() == 0) return;
+
+    const GLuint program = material.shader->id();
     const GLint location = glGetUniformLocation(program, name.c_str());
     if (location < 0) return;
 
@@ -271,12 +278,14 @@ void Renderer::set_material_uniform(Material& material, const std::string& name,
     material.uniforms.insert_or_assign(name, value);
 }
 
-void Renderer::bind_material(Material& material) {
-    material.shader.bind();
+void OpenGLRenderer::bind_material(Material& material) {
+    if (!material.shader || material.shader->id() == 0) return;
+
+    material.shader->bind();
 
     unsigned int unit = 0;
     for (const auto& [name, texture] : material.textures) {
-        const GLint location = glGetUniformLocation(material.shader.id(), name.c_str());
+        const GLint location = glGetUniformLocation(material.shader->id(), name.c_str());
         if (location < 0) throw std::out_of_range("Texture sampler not found: " + name);
 
         glActiveTexture(GL_TEXTURE0 + unit);

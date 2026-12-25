@@ -1,0 +1,21 @@
+<!-- Auto-generated -->
+<section>
+<h1>Mesh</h1>
+<div class="inheritance-box">
+  <div><strong>Inherits:</strong> <a href="#instance" data-page="instance">Instance</a> &rsaquo; <a href="#instance-asset" data-page="instance-asset">Asset</a></div>
+</div>
+<div class="doc-section">
+  <p><code>Mesh</code> extends <a href="#instance-asset" data-page="instance-asset"><code>Asset</code></a> to store indexed <code>Vertex</code> geometry (<code>position</code>, <code>color</code>, <code>uv</code>), GPU buffers (VAO/VBO/EBO), and an optional <a href="#instance-asset-material" data-page="instance-asset-material"><code>Material</code></a>.</p>
+</div>
+<div id="Methods" class="doc-section">
+  <h2><code>Methods</code></h2>
+  <ul>
+    <li><code>Mesh(const std::vector&lt;Vertex&gt;&amp; vertices, const std::vector&lt;unsigned int&gt;&amp; indices)</code></li>
+    <li><code>generate()</code>: Uploads vertex and index buffers to the renderer.</li>
+    <li><code>draw(const Camera3D&amp; cam)</code> / <code>draw(const Camera3D&amp; cam, const glm::mat4&amp; transform)</code></li>
+    <li><code>bind()</code>, <code>unbind()</code>, <code>free()</code></li>
+    <li><code>attach_material(std::shared_ptr&lt;Material&gt; material)</code></li>
+</ul>
+</div>
+
+</section>

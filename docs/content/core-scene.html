@@ -1,0 +1,31 @@
+<!-- Auto-generated -->
+<section>
+<h1>Scene</h1>
+<div class="doc-section">
+  <p><code>Scene</code> manages the scene graph rooted at an <a href="#instance-object" data-page="instance-object"><code>Object</code></a>, loaded assets (<code>Image</code>, <code>Shader</code>, <code>Material</code>), and frame timing for updates.</p>
+</div>
+<div class="table-of-contents">
+  <h2>Table of Contents</h2>
+  <ul>
+    <li><a href="#core-scene#Scenefilepath"><code>Scene(filepath)</code></a></li>
+    <li><a href="#core-scene#Lifecycle-Methods"><code>Lifecycle Methods</code></a></li>
+  </ul>
+</div>
+<hr>
+<div id="Scenefilepath" class="doc-section">
+  <h2><code>Scene(filepath)</code></h2>
+  <p><b>Signature:</b><br><code>Scene::Scene(std::string filepath)</code></p>
+<p>Loads a JSON scene file containing <code>assets</code> and <code>root</code> objects, instantiates scene assets and object hierarchies, applies properties, transforms, scripts, and materials.</p>
+</div>
+<div id="Lifecycle-Methods" class="doc-section">
+  <h2><code>Lifecycle Methods</code></h2>
+  <ul>
+    <li><code>void ready()</code>: Invokes <code>root->ready()</code> and initializes the delta timer.</li>
+    <li><code>void input_event(const InputEvent&amp; event)</code>: Forwards an input event to <code>root->input_event(event)</code>.</li>
+    <li><code>void update()</code>: Computes elapsed seconds since the previous update and calls <code>root->update(delta)</code>.</li>
+    <li><code>void draw()</code>: Calls <code>root->draw()</code> and renders the active <code>Primitive3D</code> with the active <code>Camera3D</code> if present.</li>
+    <li><code>std::shared_ptr&lt;Object&gt; get_root() const</code>: Returns the root <code>Object</code> of the scene.</li>
+</ul>
+</div>
+
+</section>

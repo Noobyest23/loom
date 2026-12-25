@@ -5,28 +5,32 @@
 #include "object_2d.h"
 
 class Camera2D : public Object2D {
-public:
+    public:
+
     Camera2D();
     Camera2D(float left, float right, float bottom, float top);
 
-    void translate(glm::vec2 offset) override;
+    std::string get_class_name() override { return "Camera2D"; }
 
-    glm::mat4 get_view() const { return view; }
+    void set_bounds(float left, float right, float bottom, float top);
+    void set_left(float left);
+    void set_right(float right);
+    void set_bottom(float bottom);
+    void set_top(float top);
+
+    float get_left() const { return left; }
+    float get_right() const { return right; }
+    float get_bottom() const { return bottom; }
+    float get_top() const { return top; }
+
+    glm::mat4 get_view() const;
     glm::mat4 get_projection() const { return projection; }
 
-protected:
-    void on_set_property(std::string property_id, std::shared_ptr<Property> property) override;
+    private:
 
-    std::shared_ptr<Property> left_property;
-    std::shared_ptr<Property> right_property;
-    std::shared_ptr<Property> bottom_property;
-    std::shared_ptr<Property> top_property;
-
-private:
     void calculate_projection();
 
-    glm::mat4 view = glm::mat4(1.0f);
-    glm::mat4 projection = glm::mat4(1.0f);
+    glm::mat4 projection{1.0f};
     float left = 0.0f;
     float right = 800.0f;
     float bottom = 0.0f;

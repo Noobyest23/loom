@@ -1,0 +1,38 @@
+<!-- Auto-generated -->
+<section>
+<h1>Window</h1>
+<div class="doc-section">
+  <p><code>Window</code> wraps a <code>GLFWwindow*</code> and manages window creation, framebuffer resize forwarding, OpenGL buffer swapping, fullscreen toggling, and input callbacks.</p>
+</div>
+<div class="table-of-contents">
+  <h2>Table of Contents</h2>
+  <ul>
+    <li><a href="#core-window#Window::set_input_callback"><code>Window::set_input_callback()</code></a></li>
+    <li><a href="#core-window#Silk-Window-Global"><code>Silk Window Global</code></a></li>
+  </ul>
+</div>
+<hr>
+<div id="Window::set_input_callback" class="doc-section">
+  <h2><code>Window::set_input_callback()</code></h2>
+  <p><b>Signature:</b><br><code>void Window::set_input_callback(InputCallback callback)</code></p>
+<p>Registers a callback (<code>std::function&lt;void(const InputEvent&amp;)&gt;</code>) invoked when GLFW delivers keyboard, character, mouse button, cursor motion, or scroll events during <code>Window::poll()</code>.</p>
+</div>
+<div id="Silk-Window-Global" class="doc-section">
+  <h2><code>Silk Window Global</code></h2>
+  <p>In Silk scripts, the global <code>Window</code> userdata object exposes the active engine window.</p>
+<ul>
+        <li><code>Window.set_size(width, height)</code> / <code>Window.set_size(vec2)</code> &rarr; <code>Bool</code></li>
+        <li><code>Window.get_size()</code> &rarr; <code>vec2</code></li>
+        <li><code>Window.get_width()</code> / <code>Window.width()</code> &rarr; <code>Int</code></li>
+        <li><code>Window.get_height()</code> / <code>Window.height()</code> &rarr; <code>Int</code></li>
+        <li><code>Window.set_fullscreen(enabled)</code> &rarr; <code>Bool</code></li>
+        <li><code>Window.toggle_fullscreen()</code> &rarr; <code>Bool</code></li>
+        <li><code>Window.is_fullscreen()</code> &rarr; <code>Bool</code></li>
+        <li><code>Window.set_title(title)</code> &rarr; <code>Bool</code></li>
+    </ul>
+<pre><code class="language-javascript">func on_ready() {
+    Window.set_title("My Loom App")
+}</code></pre>
+</div>
+
+</section>

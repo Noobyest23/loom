@@ -8,7 +8,8 @@ class Mesh;
 class Camera3D;
 
 class Primitive3D : public Object3D {
-public:
+    public:
+
     enum class Type {
         Plane,
         Cube,
@@ -17,21 +18,19 @@ public:
         Cone
     };
 
-    explicit Primitive3D(Type type);
+    explicit Primitive3D(Type type = Type::Cube);
+
+    std::string get_class_name() override { return "Primitive3D"; }
 
     void set_type(Type type);
-    Type get_type() const;
-    std::shared_ptr<Mesh> get_mesh() const;
-    std::string get_class_name() override { return "Primitive3D"; }
-    void draw(const Camera3D& camera);
+    Type get_type() const { return type; }
 
-private:
-    Type type;
+    std::shared_ptr<Mesh> get_mesh() const { return mesh; }
+    void draw(const Camera3D& camera) const;
 
-protected:
-    std::shared_ptr<Property> primitive_type_property;
+    private:
 
-private:
+    Type type = Type::Cube;
     std::shared_ptr<Mesh> mesh;
 };
 

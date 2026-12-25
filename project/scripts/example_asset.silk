@@ -1,0 +1,9 @@
+# @ becomes the loom preprocessor token
+@extends Asset
+@class_name Item
+
+var name: String
+var icon: Image
+var description: String
+
+# All properties get serielized when the asset saves.

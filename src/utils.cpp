@@ -1,7 +1,9 @@
 #include <cerrno>
 #include "utils.h"
+#include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <iterator>
 
 std::string get_file_contents(const char* filename) {
     std::ifstream in(filename, std::ios::binary);
@@ -30,9 +32,105 @@ void print_error(std::string from, std::string message) {
 }
 
 #include <charconv>
-#include <fstream>
 #include <stdexcept>
 #include <string_view>
+
+namespace {
+std::string read_file_bytes(const std::string& path) {
+    if (path.empty()) {
+        throw std::runtime_error("Cannot load file: filepath is empty");
+    }
+
+    std::ifstream input(path, std::ios::binary);
+    if (!input) {
+        throw std::runtime_error("Unable to open file for reading: " + path);
+    }
+
+    std::string data{
+        std::istreambuf_iterator<char>(input),
+        std::istreambuf_iterator<char>()
+    };
+    if (input.bad()) {
+        throw std::runtime_error("Unable to read file: " + path);
+    }
+    return data;
+}
+
+void write_file_bytes(const std::string& path, const std::string& data) {
+    if (path.empty()) {
+        throw std::runtime_error("Cannot save file: filepath is empty");
+    }
+
+    std::ofstream output(path, std::ios::binary | std::ios::trunc);
+    if (!output) {
+        throw std::runtime_error("Unable to open file for writing: " + path);
+    }
+
+    output.write(data.data(), static_cast<std::streamsize>(data.size()));
+    if (!output) {
+        throw std::runtime_error("Unable to write file: " + path);
+    }
+}
+}
+
+File::File(std::string path)
+    : path(std::move(path)) {}
+
+void File::set_path(std::string path) {
+    this->path = std::move(path);
+}
+
+const std::string& File::get_path() const {
+    return path;
+}
+
+bool File::exists() const {
+    if (path.empty()) {
+        return false;
+    }
+    std::error_code ec;
+    return std::filesystem::exists(path, ec);
+}
+
+void File::load() {
+    contents = read_file_bytes(path);
+}
+
+void File::load(const std::string& new_path) {
+    std::string loaded = read_file_bytes(new_path);
+    path = new_path;
+    contents = std::move(loaded);
+}
+
+void File::save() const {
+    write_file_bytes(path, contents);
+}
+
+void File::save(const std::string& new_path) {
+    write_file_bytes(new_path, contents);
+    path = new_path;
+}
+
+void File::write(std::string_view text) {
+    contents.append(text);
+}
+
+void File::write_line(std::string_view line) {
+    contents.append(line);
+    contents.push_back('\n');
+}
+
+void File::clear() {
+    contents.clear();
+}
+
+const std::string& File::get_contents() const {
+    return contents;
+}
+
+void File::set_contents(std::string contents) {
+    this->contents = std::move(contents);
+}
 
 namespace {
 std::string_view trim(std::string_view value) {

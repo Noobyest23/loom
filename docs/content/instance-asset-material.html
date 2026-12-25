@@ -1,0 +1,21 @@
+<!-- Auto-generated -->
+<section>
+<h1>Material</h1>
+<div class="inheritance-box">
+  <div><strong>Inherits:</strong> <a href="#instance" data-page="instance">Instance</a> &rsaquo; <a href="#instance-asset" data-page="instance-asset">Asset</a></div>
+</div>
+<div class="doc-section">
+  <p><code>Material</code> extends <a href="#instance-asset" data-page="instance-asset"><code>Asset</code></a> by pairing a <a href="#instance-asset-shader" data-page="instance-asset-shader"><code>Shader</code></a> with uniform values and texture slot bindings.</p>
+</div>
+<div id="Methods" class="doc-section">
+  <h2><code>Methods</code></h2>
+  <ul>
+    <li><code>Material(Shader shader)</code>: Constructs a material from a compiled shader and reflects its uniforms.</li>
+    <li><code>set(const std::string&amp; name, const Uniform&amp; value)</code>: Sets a typed uniform value (scalars, vectors, or matrices).</li>
+    <li><code>setTexture(const std::string&amp; name, unsigned int texture, unsigned int target = 0)</code>: Binds a texture ID to a sampler uniform.</li>
+    <li><code>bind()</code>: Binds the shader, uploads uniforms, and binds attached textures.</li>
+    <li><code>get(const std::string&amp; name)</code>: Returns the stored <code>Uniform</code> value.</li>
+</ul>
+</div>
+
+</section>

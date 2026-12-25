@@ -32,25 +32,28 @@
             {
                 "class": "Camera3D",
                 "properties": {
+                    "name": "MainCamera",
                     "fov": 45.0,
                     "near": 0.01,
                     "far": 1000.0
                 },
-                "position": [0.0, 0.0, -5.0]
+                "position": [0.0, 0.0, 5.0]
             },
             {
                 "class": "Primitive3D",
                 "properties": {
                     "name": "TestCube",
-                    "type": "Cube",
-                    "script": "scripts/move_primitive.silk",
-                    "speed": 2.0,
-                    "radius": 1.1,
-                    "spin_speed": 60.0
+                    "type": "Cube"
                 },
                 "position": [0.0, 0.0, 0.0],
-                "rotation": [15.0, 15.0, 15.0],
-                "material": "test_material"
+                "rotation": [15.0, 25.0, 15.0],
+                "material": "test_material",
+                "children": [
+                    {
+                        "class": "Object3D",
+                        "script": "scripts/rotater.silk"
+                    }
+                ]
             }
         ]
     }

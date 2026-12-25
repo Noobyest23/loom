@@ -1,0 +1,8 @@
+@extends Object
+@class_name Rotater
+
+var speed = 15
+
+func on_update(dt) {
+    get_parent().rotate(speed, [0.0, 1.0, 0.0])
+}

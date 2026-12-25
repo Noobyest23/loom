@@ -1,0 +1,26 @@
+<!-- Auto-generated -->
+<section>
+<h1>Engine</h1>
+<div class="doc-section">
+  <p><code>Engine</code> is the top-level runtime coordinator that initializes the window, renderer, Silk scripting runtime, and active scene, then drives the main loop.</p>
+</div>
+<div class="table-of-contents">
+  <h2>Table of Contents</h2>
+  <ul>
+    <li><a href="#core-engine#Engine::run"><code>Engine::run()</code></a></li>
+    <li><a href="#core-engine#Engine::get_instance"><code>Engine::get_instance()</code></a></li>
+  </ul>
+</div>
+<hr>
+<div id="Engine::run" class="doc-section">
+  <h2><code>Engine::run()</code></h2>
+  <p><b>Signature:</b><br><code>void Engine::run()</code></p>
+<p>Calls <code>scene->ready()</code> once, then loops until <code>window->should_close()</code>. Each frame polls window events, dispatches queued <a href="#core-inputevent" data-page="core-inputevent"><code>InputEvent</code></a>s to <code>scene->input_event(event)</code>, clears the framebuffer, runs <code>scene->update()</code> and <code>scene->draw()</code>, and swaps buffers with <code>window->paint()</code>.</p>
+</div>
+<div id="Engine::get_instance" class="doc-section">
+  <h2><code>Engine::get_instance()</code></h2>
+  <p><b>Signature:</b><br><code>static Engine* Engine::get_instance()</code></p>
+<p>Returns the active global <code>Engine*</code> pointer created during construction, or <code>nullptr</code> after destruction.</p>
+</div>
+
+</section>

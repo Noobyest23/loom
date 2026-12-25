@@ -1,0 +1,9 @@
+@extends Object
+@class_name Damageable
+
+var max_health = 100
+var health = max_health
+
+func take_damage(damage) {
+    health -= damage;
+}

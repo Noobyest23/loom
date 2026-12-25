@@ -1,0 +1,25 @@
+<!-- Auto-generated -->
+<section>
+<h1>Image</h1>
+<div class="inheritance-box">
+  <div><strong>Inherits:</strong> <a href="#instance" data-page="instance">Instance</a> &rsaquo; <a href="#instance-asset" data-page="instance-asset">Asset</a></div>
+</div>
+<div class="doc-section">
+  <p><code>Image</code> extends <a href="#instance-asset" data-page="instance-asset"><code>Asset</code></a> to load an image file from disk and upload it as an OpenGL 2D texture.</p>
+</div>
+<div id="Properties--Methods" class="doc-section">
+  <h2><code>Properties & Methods</code></h2>
+  <p><b>Properties:</b></p>
+<ul>
+    <li><code>filepath</code> (<code>std::string</code>): Path to the image file.</li>
+    <li><code>flip_vertically</code> (<code>bool</code>, default <code>true</code>): Whether to vertically flip the image on load.</li>
+</ul>
+<p><b>Methods:</b></p>
+<ul>
+    <li><code>Image(const char* path, bool flipVertically = true)</code></li>
+    <li><code>bind(unsigned int unit = 0)</code>, <code>unbind(unsigned int unit = 0)</code>, <code>free()</code></li>
+    <li><code>id()</code>, <code>width()</code>, <code>height()</code>, <code>channels()</code></li>
+</ul>
+</div>
+
+</section>

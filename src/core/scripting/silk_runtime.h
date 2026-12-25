@@ -1,46 +1,31 @@
 #ifndef LOOM_SILK_RUNTIME_H
 #define LOOM_SILK_RUNTIME_H
 
+#include "../../instance/instance.h"
+
+#include <cstdint>
 #include <memory>
-#include <optional>
 #include <string>
 #include <unordered_map>
-#include <variant>
 #include <vector>
 
-#include <glm/glm.hpp>
+struct SilkVM;
+struct SilkValue;
 
-#include "silk.h"
-
-class Instance;
-
-using Property = std::variant<
-    int, float, bool, std::string,
-    glm::vec2, glm::vec3, glm::vec4>;
-
-struct ScriptInstanceRef {
-    Instance* instance = nullptr;
+struct ScriptClassInfo {
+    std::string class_name;
+    std::string base_class;
+    std::string source_path;
+    std::string preprocessed_source;
+    std::vector<std::string> property_names;
+    std::unordered_map<std::string, std::string> property_types;
 };
 
-struct InstanceScriptBinding {
-    std::string script_id;
-    bool active = false;
-    bool has_on_set_property = false;
-    bool has_on_get_property = false;
-    bool has_on_property_collection = false;
-    bool has_on_ready = false;
-    bool has_on_update = false;
-    bool has_on_draw = false;
-    bool has_on_free = false;
-    int set_hook_depth = 0;
-    int get_hook_depth = 0;
-    int collect_hook_depth = 0;
-    bool set_overridden_in_hook = false;
-    std::string active_set_property;
-};
+class SilkRuntime : public std::enable_shared_from_this<SilkRuntime> {
+    public:
 
-class SilkRuntime {
-public:
+    static constexpr std::size_t INSTANCE_TYPE_ID = 0x4C4F4F4D00000001ULL;
+
     SilkRuntime();
     ~SilkRuntime();
 
@@ -49,56 +34,47 @@ public:
 
     static std::shared_ptr<SilkRuntime> global();
 
-    bool bind_script(
-        std::shared_ptr<ScriptInstanceRef> ref,
-        InstanceScriptBinding& binding,
-        const std::string& source,
-        std::string& out_error);
+    static ScriptClassInfo preprocess_script(const std::string& source,
+                                             const std::string& source_path = "");
 
-    void unbind_script(InstanceScriptBinding& binding);
+    static void register_builtin_classes();
 
-    bool has_script_function(const InstanceScriptBinding& binding, const std::string& fn_name) const;
+    const ScriptClassInfo& register_script(const std::string& source,
+                                           const std::string& source_path = "");
+    const ScriptClassInfo& load_script(const std::string& filepath);
+    void load_scripts_from_directory(const std::string& directory);
 
-    bool call_on_set_property(
-        const InstanceScriptBinding& binding,
-        const std::string& property_id,
-        const Property& value,
-        bool& handled_by_return);
+    bool has_script_class(const std::string& class_name) const;
+    const ScriptClassInfo* get_script_class(const std::string& class_name) const;
 
-    std::optional<Property> call_on_get_property(
-        const InstanceScriptBinding& binding,
-        const std::string& property_id);
+    std::shared_ptr<Instance> instantiate(const std::string& class_name);
 
-    std::unordered_map<std::string, Property> call_on_property_collection(
-        const InstanceScriptBinding& binding);
+    PropertyValue get_variable(const Instance& instance, const std::string& name) const;
+    void set_variable(Instance& instance, const std::string& name, const PropertyValue& value);
+    bool has_function(const Instance& instance, const std::string& fn_name) const;
+    PropertyValue call_function(Instance& instance,
+                                const std::string& fn_name,
+                                const std::vector<PropertyValue>& args = {});
 
-    void call_hook(const InstanceScriptBinding& binding, const char* fn_name);
-    void call_on_update(const InstanceScriptBinding& binding, float delta);
+    std::string get_last_error() const;
+    SilkVM* get_vm() const { return vm; }
 
-    std::optional<Property> call_script_function(
-        const InstanceScriptBinding& binding,
-        const std::string& fn_name,
-        const std::vector<Property>& args = {});
+    private:
 
-    SilkVM* vm_handle() const { return vm; }
+    void collect_inheritance_chain(const std::string& class_name,
+                                   std::vector<const ScriptClassInfo*>& chain,
+                                   std::string& root_native_base) const;
 
-private:
-    friend struct SilkRuntimeNativeBridge;
-
-    void register_builtins();
-    std::string last_error() const;
-    std::string value_type(const SilkValue* val) const;
-    SilkValue* property_to_silk(const Property& prop) const;
-    std::optional<Property> silk_to_property(
-        const SilkValue* val,
-        const Property* existing_hint = nullptr) const;
-    SilkValue* make_instance_userdata(
-        std::shared_ptr<ScriptInstanceRef> ref,
-        std::shared_ptr<Instance> owned = nullptr) const;
+    SilkValue* to_silk_value(const PropertyValue& value) const;
+    PropertyValue from_silk_value(const Instance& instance,
+                                  const std::string& prop_name_hint,
+                                  const SilkValue* value) const;
+    std::string query_value_type(const std::string& env_id, const SilkValue* value) const;
 
     SilkVM* vm = nullptr;
     SilkVM* helper_vm = nullptr;
-    uint64_t next_script_id = 1;
+    std::unordered_map<std::string, ScriptClassInfo> script_classes;
+    std::uint64_t next_instance_id = 1;
 };
 
 #endif

@@ -5,29 +5,32 @@
 #include "../object.h"
 
 class Object2D : public Object {
-public:
-    Object2D();
+    public:
 
-    virtual void translate(glm::vec2 position);
+    Object2D() = default;
+
+    std::string get_class_name() override { return "Object2D"; }
+
+    virtual void translate(glm::vec2 offset);
     virtual void rotate(float degrees);
-    void scale(glm::vec2 factor);
+    virtual void scale(glm::vec2 factor);
+
+    virtual void set_position(glm::vec2 position);
+    virtual void set_rotation(float degrees);
+    virtual void set_scale(glm::vec2 scale);
 
     glm::vec2 get_position() const;
     float get_rotation() const;
     glm::vec2 get_scale() const;
+
     glm::mat4 get_transform() const;
+    glm::mat4 get_global_transform() const;
 
-protected:
-    void on_set_property(std::string property_id, std::shared_ptr<Property> property) override;
+    private:
 
-    std::shared_ptr<Property> position_property;
-    std::shared_ptr<Property> rotation_property;
-    std::shared_ptr<Property> scale_property;
-
-private:
-    glm::vec2 position = glm::vec2(0.0f);
+    glm::vec2 position{0.0f, 0.0f};
     float rotation = 0.0f;
-    glm::vec2 scale_factor = glm::vec2(1.0f);
+    glm::vec2 scale_factor{1.0f, 1.0f};
 };
 
 #endif

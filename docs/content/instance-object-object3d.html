@@ -1,0 +1,28 @@
+<!-- Auto-generated -->
+<section>
+<h1>Object3D</h1>
+<div class="inheritance-box">
+  <div><strong>Inherits:</strong> <a href="#instance" data-page="instance">Instance</a> &rsaquo; <a href="#instance-object" data-page="instance-object">Object</a></div>
+  <div><strong>Inherited by:</strong> <a href="#instance-object-object3d-camera3d" data-page="instance-object-object3d-camera3d">Camera3D</a>, <a href="#instance-object-object3d-primitive3d" data-page="instance-object-object3d-primitive3d">Primitive3D</a></div>
+</div>
+<div class="doc-section">
+  <p><code>Object3D</code> extends <a href="#instance-object" data-page="instance-object"><code>Object</code></a> with 3D spatial properties and a <code>glm::mat4</code> model transform.</p>
+</div>
+<div id="Transforms--Properties" class="doc-section">
+  <h2><code>Transforms & Properties</code></h2>
+  <p><b>Properties:</b></p>
+<ul>
+    <li><code>position</code> (<code>glm::vec3</code>, default <code>vec3(0.0, 0.0, 0.0)</code>)</li>
+    <li><code>rotation</code> (<code>glm::vec3</code>, Euler degrees, default <code>vec3(0.0, 0.0, 0.0)</code>)</li>
+    <li><code>scale</code> (<code>glm::vec3</code>, default <code>vec3(1.0, 1.0, 1.0)</code>)</li>
+</ul>
+<p><b>Methods (C++ &amp; Silk):</b></p>
+<ul>
+    <li><code>translate(vec3)</code>: Adds to 3D position.</li>
+    <li><code>rotate(degrees, axis)</code>: Rotates around <code>axis</code> (<code>vec3</code>) by <code>degrees</code>.</li>
+    <li><code>scale(vec3)</code>: Multiplies 3D scale factor.</li>
+    <li><code>get_position()</code>, <code>get_rotation()</code>, <code>get_scale()</code>, <code>get_transform()</code> (C++).</li>
+</ul>
+</div>
+
+</section>

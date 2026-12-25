@@ -8,35 +8,31 @@ class Camera3D : public Object3D {
     public:
 
     Camera3D();
-    Camera3D(float fov, float near, float far);
+    Camera3D(float fov, float near_plane, float far_plane, float aspect_ratio = 1.0f);
 
-    void translate(glm::vec3 offset) override;
-    void rotate(float degrees, glm::vec3 axis) override;
+    std::string get_class_name() override { return "Camera3D"; }
 
-    void set_fov(float fov) { this->fov = fov; if (fov_property) *fov_property = fov; calculate_projection(); }
-    void set_clipping_planes(float near, float far) { this->near = near; this->far = far; if (near_property) *near_property = near; if (far_property) *far_property = far; calculate_projection(); };
+    void set_fov(float fov);
+    void set_clipping_planes(float near_plane, float far_plane);
+    void set_aspect_ratio(float aspect_ratio);
 
-    glm::mat4 get_view() const { return view; };
-    glm::mat4 get_projection() const { return projection; };
+    float get_fov() const { return fov; }
+    float get_near() const { return near_plane; }
+    float get_far() const { return far_plane; }
+    float get_aspect_ratio() const { return aspect_ratio; }
 
-    protected:
-
-    void on_set_property(std::string property_id, std::shared_ptr<Property> property) override;
-
-    std::shared_ptr<Property> fov_property;
-    std::shared_ptr<Property> near_property;
-    std::shared_ptr<Property> far_property;
+    glm::mat4 get_view() const;
+    glm::mat4 get_projection() const { return projection; }
 
     private:
 
     void calculate_projection();
 
-    glm::mat4 view = glm::mat4(1.0f);
-    glm::mat4 projection = glm::mat4(1.0f);
+    glm::mat4 projection{1.0f};
     float fov = 45.0f;
-    float near = 0.01f;
-    float far = 1000.0f;
-
+    float near_plane = 0.01f;
+    float far_plane = 1000.0f;
+    float aspect_ratio = 1.0f;
 };
 
 #endif

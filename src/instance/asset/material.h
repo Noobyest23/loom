@@ -1,13 +1,16 @@
 #ifndef LOOM_MATERIAL_H
 #define LOOM_MATERIAL_H
 
-#include <glm/glm.hpp>
+#include "asset.h"
 #include "shader.h"
 
+#include <glm/glm.hpp>
+#include <memory>
 #include <string>
 #include <unordered_map>
 #include <variant>
-#include "asset.h"
+
+class Image;
 
 using Uniform = std::variant<
     int, unsigned int, float,
@@ -23,26 +26,47 @@ using Uniform = std::variant<
 using UniformMap = std::unordered_map<std::string, Uniform>;
 
 class Material : public Asset {
-public:
-    explicit Material(Shader shader);
-
-    void set(const std::string& name, const Uniform& value);
-    void setTexture(const std::string& name, unsigned int texture, unsigned int target = 0);
-    void bind();
-
-    Uniform get(const std::string& name) const;
-
-private:
-    friend class Renderer;
+    public:
 
     struct TextureBinding {
-        unsigned int texture;
-        unsigned int target;
+        unsigned int texture = 0;
+        unsigned int target = 0;
     };
+
+    Material() = default;
+    explicit Material(std::shared_ptr<Shader> shader);
+    explicit Material(std::string file);
+    ~Material() override = default;
+
+    std::string get_class_name() override { return "Material"; }
+
+    void set_shader(std::shared_ptr<Shader> shader);
+    std::shared_ptr<Shader> get_shader() const { return shader; }
+
+    void reflect();
+    void set(const std::string& name, const Uniform& value);
+    void set_texture(const std::string& name, unsigned int texture, unsigned int target = 0);
+    void set_texture(const std::string& name, const Image& image, unsigned int target = 0);
+    void bind();
+
+    bool has(const std::string& name) const;
+    Uniform get(const std::string& name) const;
+    const UniformMap& get_uniforms() const { return uniforms; }
+    const std::unordered_map<std::string, TextureBinding>& get_textures() const { return textures; }
+
+    protected:
+
+    json on_save() override;
+    void on_load(json& data) override;
+
+    private:
+
+    friend class OpenGLRenderer;
+    friend class AsciiRenderer;
 
     UniformMap uniforms;
     std::unordered_map<std::string, TextureBinding> textures;
-    Shader shader;
+    std::shared_ptr<Shader> shader;
 };
 
 #endif
